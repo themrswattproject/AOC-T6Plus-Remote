@@ -78,7 +78,7 @@ class MainActivity : Activity() {
 
     private fun buildUi() {
         val scroll = ScrollView(this).apply {
-            fillViewport = true
+            isFillViewport = true
             setBackgroundColor(Color.rgb(13, 20, 31))
         }
         val root = LinearLayout(this).apply {
@@ -165,11 +165,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        pad.addView(padRow(null, "▲", null) { sendKey(0x52) }, LinearLayout.LayoutParams(-1, dp(58)))
+        pad.addView(padRow(null, "▲", null, centerAction = { sendKey(0x52) }), LinearLayout.LayoutParams(-1, dp(58)))
         pad.addView(padRow("◀", "OK", "▶",
             { sendKey(0x50) }, { sendKey(0x28) }, { sendKey(0x4F) }),
             LinearLayout.LayoutParams(-1, dp(58)).apply { topMargin = dp(7) })
-        pad.addView(padRow(null, "▼", null) { sendKey(0x51) },
+        pad.addView(padRow(null, "▼", null, centerAction = { sendKey(0x51) }),
             LinearLayout.LayoutParams(-1, dp(58)).apply { topMargin = dp(7) })
         root.addView(pad, LinearLayout.LayoutParams(-1, -2))
 
