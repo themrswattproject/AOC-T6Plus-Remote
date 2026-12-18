@@ -42,6 +42,7 @@ class MainActivity : Activity() {
 
     private val hidService = UUID.fromString("00001812-0000-1000-8000-00805f9b34fb")
     private val reportMapId = UUID.fromString("00002a4b-0000-1000-8000-00805f9b34fb")
+    private val protocolModeId = UUID.fromString("00002a4e-0000-1000-8000-00805f9b34fb")
     private val hidInfoId = UUID.fromString("00002a4a-0000-1000-8000-00805f9b34fb")
     private val controlPointId = UUID.fromString("00002a4c-0000-1000-8000-00805f9b34fb")
     private val reportId = UUID.fromString("00002a4d-0000-1000-8000-00805f9b34fb")
@@ -49,7 +50,7 @@ class MainActivity : Activity() {
     private val cccdId = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
     private val reportMap = byteArrayOf(
-        0x05.toByte(),0x01.toByte(), 0x09.toByte(),0x06.toByte(), 0xA1.toByte(),0x01.toByte(), 0x05.toByte(),0x07.toByte(),
+        0x05.toByte(),0x01.toByte(), 0x09.toByte(),0x06.toByte(), 0xA1.toByte(),0x01.toByte(), 0x85.toByte(),0x01.toByte(), 0x05.toByte(),0x07.toByte(),
         0x19.toByte(),0xE0.toByte(), 0x29.toByte(),0xE7.toByte(), 0x15.toByte(),0x00.toByte(), 0x25.toByte(),0x01.toByte(),
         0x75.toByte(),0x01.toByte(), 0x95.toByte(),0x08.toByte(), 0x81.toByte(),0x02,
         0x95.toByte(),0x01.toByte(), 0x75.toByte(),0x08.toByte(), 0x81.toByte(),0x01,
@@ -337,6 +338,12 @@ class MainActivity : Activity() {
             BluetoothGattCharacteristic.PROPERTY_READ, BluetoothGattCharacteristic.PERMISSION_READ)
         map.value = reportMap
         service.addCharacteristic(map)
+        val protocolMode = BluetoothGattCharacteristic(protocolModeId,
+            BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_WRITE or
+                BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
+            BluetoothGattCharacteristic.PERMISSION_READ or BluetoothGattCharacteristic.PERMISSION_WRITE)
+        protocolMode.value = byteArrayOf(0x01)
+        service.addCharacteristic(protocolMode)
         val info = BluetoothGattCharacteristic(hidInfoId,
             BluetoothGattCharacteristic.PROPERTY_READ, BluetoothGattCharacteristic.PERMISSION_READ)
         info.value = byteArrayOf(0x11, 0x01, 0x00, 0x02)
@@ -347,7 +354,7 @@ class MainActivity : Activity() {
         val report = BluetoothGattCharacteristic(reportId,
             BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
             BluetoothGattCharacteristic.PERMISSION_READ)
-        report.value = byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
+        report.value = byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
         val cccd = BluetoothGattDescriptor(cccdId,
             BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE)
         report.addDescriptor(cccd)
@@ -384,7 +391,8 @@ class MainActivity : Activity() {
             val value = when (characteristic.uuid) {
                 reportMapId -> reportMap
                 hidInfoId -> byteArrayOf(0x11, 0x01, 0x00, 0x02)
-                reportId -> byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
+                protocolModeId -> byteArrayOf(0x01)
+                reportId -> byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
                 else -> byteArrayOf()
             }
             gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
@@ -398,9 +406,9 @@ class MainActivity : Activity() {
             toast("Aguardando conexão BLE HID com o projetor.")
             return
         }
-        report.value = byteArrayOf(0, 0, key.toByte(), 0, 0, 0, 0, 0)
+        report.value = byteArrayOf(0x01, 0, 0, key.toByte(), 0, 0, 0, 0, 0)
         gattServer?.notifyCharacteristicChanged(device, report, false)
-        report.value = ByteArray(8)
+        report.value = byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
         gattServer?.notifyCharacteristicChanged(device, report, false)
     }
 
