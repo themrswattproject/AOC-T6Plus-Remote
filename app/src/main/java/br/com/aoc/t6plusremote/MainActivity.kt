@@ -46,12 +46,12 @@ class MainActivity : Activity() {
 
     // HID keyboard: modifier, reserved byte, six key slots.
     private val reportMap = byteArrayOf(
-        0x05,0x01, 0x09,0x06, 0xA1.toByte(),0x01, 0x05,0x07,
-        0x19,0xE0.toByte(), 0x29,0xE7.toByte(), 0x15,0x00, 0x25,0x01,
-        0x75,0x01, 0x95,0x08.toByte(), 0x81.toByte(),0x02,
-        0x95,0x01, 0x75,0x08.toByte(), 0x81.toByte(),0x01,
-        0x95,0x06, 0x75,0x08.toByte(), 0x15,0x00, 0x25,0x65,
-        0x05,0x07, 0x19,0x00, 0x29,0x65, 0x81.toByte(),0x00,
+        0x05.toByte(),0x01.toByte(), 0x09.toByte(),0x06.toByte(), 0xA1.toByte(),0x01.toByte(), 0x05.toByte(),0x07.toByte(),
+        0x19.toByte(),0xE0.toByte(), 0x29.toByte(),0xE7.toByte(), 0x15.toByte(),0x00.toByte(), 0x25.toByte(),0x01.toByte(),
+        0x75.toByte(),0x01.toByte(), 0x95.toByte(),0x08.toByte(), 0x81.toByte(),0x02,
+        0x95.toByte(),0x01.toByte(), 0x75.toByte(),0x08.toByte(), 0x81.toByte(),0x01,
+        0x95.toByte(),0x06.toByte(), 0x75.toByte(),0x08.toByte(), 0x15.toByte(),0x00.toByte(), 0x25.toByte(),0x65.toByte(),
+        0x05.toByte(),0x07.toByte(), 0x19.toByte(),0x00.toByte(), 0x29.toByte(),0x65.toByte(), 0x81.toByte(),0x00,
         0xC0.toByte()
     )
 
@@ -221,7 +221,7 @@ class MainActivity : Activity() {
             device: BluetoothDevice, requestId: Int, descriptor: BluetoothGattDescriptor,
             preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray
         ) {
-            if (descriptor.uuid == cccdUuid) {
+            if (descriptor.uuid == cccdId) {
                 notificationsEnabled = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
             }
             if (responseNeeded) gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, value)
@@ -233,8 +233,8 @@ class MainActivity : Activity() {
         ) {
             val value = when (characteristic.uuid) {
                 reportMapId -> reportMap
-                hidInfoUuid -> byteArrayOf(0x11, 0x01, 0x00, 0x02)
-                reportUuid -> byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
+                hidInfoId -> byteArrayOf(0x11, 0x01, 0x00, 0x02)
+                reportId -> byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
                 else -> byteArrayOf()
             }
             gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
