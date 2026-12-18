@@ -354,7 +354,7 @@ class MainActivity : Activity() {
         val report = BluetoothGattCharacteristic(reportId,
             BluetoothGattCharacteristic.PROPERTY_READ or BluetoothGattCharacteristic.PROPERTY_NOTIFY,
             BluetoothGattCharacteristic.PERMISSION_READ)
-        report.value = byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
+        report.value = byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
         val cccd = BluetoothGattDescriptor(cccdId,
             BluetoothGattDescriptor.PERMISSION_READ or BluetoothGattDescriptor.PERMISSION_WRITE)
         report.addDescriptor(cccd)
@@ -381,6 +381,10 @@ class MainActivity : Activity() {
         ) {
             if (descriptor.uuid == cccdId) {
                 notificationsEnabled = value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                runOnUiThread {
+                    status.text = if (notificationsEnabled) "Projetor assinou o relatório HID · Controle pronto"
+                    else "Projetor conectado · assinatura HID desativada"
+                }
             }
             if (responseNeeded) gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, value)
             runOnUiThread { updateStatus() }
@@ -392,7 +396,7 @@ class MainActivity : Activity() {
                 reportMapId -> reportMap
                 hidInfoId -> byteArrayOf(0x11, 0x01, 0x00, 0x02)
                 protocolModeId -> byteArrayOf(0x01)
-                reportId -> byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
+                reportId -> byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
                 else -> byteArrayOf()
             }
             gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
@@ -408,7 +412,7 @@ class MainActivity : Activity() {
         }
         report.value = byteArrayOf(0x01, 0, 0, key.toByte(), 0, 0, 0, 0, 0)
         gattServer?.notifyCharacteristicChanged(device, report, false)
-        report.value = byteArrayOf(0x01, 0, 0, 0, 0, 0, 0, 0, 0)
+        report.value = byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
         gattServer?.notifyCharacteristicChanged(device, report, false)
     }
 
